@@ -51,6 +51,8 @@ flora-bloom/
 |   |-- index.html              Page markup, static SEO and social metadata, nav jump links
 |   |-- styles.css              Styles (design changes only)
 |   |-- app.js                  Catalog, filters, quick view, order bag, WhatsApp links
+|   |-- admin/
+|   |   `-- index.html          Unlisted owner bookmark to Pages CMS (noindex, not linked from shop)
 |   |-- site.webmanifest        Install metadata
 |   |-- data/
 |   |   |-- catalog.json        Products (edited in Pages CMS > Products)

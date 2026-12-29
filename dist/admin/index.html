@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Flora Bloom &middot; Studio Bookmark</title>
+  <meta name="description" content="Private bookmark page for opening Pages CMS to update the Flora Bloom website.">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#14110E">
+  <meta name="color-scheme" content="light">
+
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="../assets/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+
+  <link rel="preload" href="../assets/fonts/cormorant-garamond-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fonts/cormorant-garamond-italic-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fonts/jost-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
+
+  <style>
+    @font-face {
+      font-family: "Cormorant Garamond";
+      font-style: normal;
+      font-weight: 500 700;
+      font-display: swap;
+      src: url("../assets/fonts/cormorant-garamond-normal-latin.woff2") format("woff2");
+    }
+    @font-face {
+      font-family: "Cormorant Garamond";
+      font-style: italic;
+      font-weight: 500 600;
+      font-display: swap;
+      src: url("../assets/fonts/cormorant-garamond-italic-latin.woff2") format("woff2");
+    }
+    @font-face {
+      font-family: "Jost";
+      font-style: normal;
+      font-weight: 400 600;
+      font-display: swap;
+      src: url("../assets/fonts/jost-normal-latin.woff2") format("woff2");
+    }
+
+    :root {
+      --obsidian: #14110E;
+      --obsidian-2: #1C1713;
+      --charcoal: #24201B;
+      --cream: #F6EFE3;
+      --ivory: #FCF8F1;
+      --ink: #241E18;
+      --muted: #62574B;
+      --champagne: #D7B46A;
+      --champagne-light: #E9D3A3;
+      --gold-deep: #7A5B22;
+      --gold-ink: #654617;
+      --hairline: #D8CBB6;
+      --font-display: "Cormorant Garamond", Garamond, Georgia, serif;
+      --font-sans: "Jost", Futura, "Century Gothic", "Trebuchet MS", sans-serif;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+    html {
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+    }
+    body {
+      margin: 0;
+      min-width: 320px;
+      background:
+        radial-gradient(58% 52% at 12% 8%, rgba(122, 91, 34, 0.42) 0%, rgba(122, 91, 34, 0) 64%),
+        radial-gradient(50% 48% at 92% 94%, rgba(215, 180, 106, 0.16) 0%, rgba(215, 180, 106, 0) 70%),
+        var(--obsidian);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 1rem;
+      font-weight: 400;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow-x: clip;
+    }
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      pointer-events: none;
+      opacity: 0.32;
+      mix-blend-mode: soft-light;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.86' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='.6'/%3E%3C/svg%3E");
+      background-size: 180px 180px;
+    }
+    p, h1 {
+      margin: 0;
+    }
+    img {
+      display: block;
+      max-width: 100%;
+      height: auto;
+    }
+    a {
+      color: inherit;
+    }
+    :focus-visible {
+      outline: 2px solid var(--gold-deep);
+      outline-offset: 4px;
+    }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .stage {
+      position: relative;
+      isolation: isolate;
+      display: grid;
+      place-items: center;
+      min-height: 100vh;
+      min-height: 100svh;
+      padding: clamp(1.15rem, 5vw, 4.5rem);
+      overflow: clip;
+      background:
+        linear-gradient(180deg, rgba(20, 17, 14, 0.5) 0%, rgba(20, 17, 14, 0.78) 100%),
+        url("../assets/editorial/hero.webp") center 32% / cover no-repeat;
+      background-color: var(--obsidian);
+    }
+    .stage::before,
+    .stage::after {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      border-radius: 50%;
+      pointer-events: none;
+    }
+    .stage::before {
+      top: -23vmax;
+      right: -17vmax;
+      width: min(74vmax, 980px);
+      aspect-ratio: 1;
+      border: 1px solid rgba(215, 180, 106, 0.2);
+      box-shadow:
+        inset 0 0 0 34px rgba(215, 180, 106, 0.025),
+        inset 0 0 0 35px rgba(215, 180, 106, 0.12);
+    }
+    .stage::after {
+      bottom: -26vmax;
+      left: -21vmax;
+      width: min(62vmax, 820px);
+      aspect-ratio: 1;
+      border: 1px solid rgba(233, 211, 163, 0.14);
+      box-shadow: inset 0 0 0 58px rgba(215, 180, 106, 0.022);
+    }
+
+    .pass {
+      position: relative;
+      width: min(100%, 660px);
+      padding: clamp(1.55rem, 4.8vw, 3.4rem);
+      background: var(--ivory);
+      border-radius: 4px;
+      box-shadow:
+        0 1px 0 rgba(255, 255, 255, 0.5) inset,
+        0 36px 90px rgba(5, 4, 2, 0.46),
+        0 8px 24px rgba(5, 4, 2, 0.28);
+    }
+    .pass::after {
+      content: "";
+      position: absolute;
+      inset: 10px;
+      border: 1px solid rgba(122, 91, 34, 0.2);
+      border-radius: 2px;
+      pointer-events: none;
+    }
+    .pass > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    .lockup {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      padding-bottom: clamp(1.35rem, 3.2vw, 1.85rem);
+      border-bottom: 1px solid var(--hairline);
+    }
+    .lockup img {
+      flex: 0 0 auto;
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: var(--obsidian);
+      box-shadow: 0 0 0 1px rgba(122, 91, 34, 0.38);
+    }
+    .brand-name {
+      color: var(--ink);
+      font-family: var(--font-display);
+      font-size: 1.62rem;
+      font-weight: 600;
+      letter-spacing: 0.005em;
+      line-height: 1;
+    }
+    .brand-sub {
+      margin-top: 5px;
+      color: var(--muted);
+      font-size: 0.58rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      line-height: 1.1;
+      text-transform: uppercase;
+    }
+
+    .pass-body {
+      padding-top: clamp(1.85rem, 4.4vw, 2.65rem);
+    }
+    .eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--gold-ink);
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.19em;
+      line-height: 1.3;
+      text-transform: uppercase;
+    }
+    .eyebrow::before {
+      content: "";
+      width: 26px;
+      height: 1px;
+      background: currentColor;
+      opacity: 0.7;
+    }
+    h1 {
+      margin-top: clamp(0.9rem, 2.2vw, 1.2rem);
+      color: var(--ink);
+      font-family: var(--font-display);
+      font-size: clamp(2.85rem, 7.6vw, 4.35rem);
+      font-weight: 500;
+      letter-spacing: -0.016em;
+      line-height: 0.96;
+      text-wrap: balance;
+    }
+    h1 em {
+      color: var(--gold-ink);
+      font-style: italic;
+      font-weight: 500;
+    }
+    .lede {
+      max-width: 43ch;
+      margin-top: clamp(1.05rem, 2.6vw, 1.4rem);
+      color: var(--muted);
+      font-size: clamp(0.97rem, 0.93rem + 0.2vw, 1.04rem);
+      line-height: 1.68;
+    }
+
+    .actions {
+      margin-top: clamp(1.55rem, 3.6vw, 2.05rem);
+    }
+    .cms-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.7rem;
+      min-height: 54px;
+      padding: 0.9rem 1.6rem;
+      border: 1px solid var(--obsidian);
+      border-radius: 2px;
+      background: var(--obsidian);
+      color: var(--champagne-light);
+      font-family: var(--font-sans);
+      font-size: 0.76rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      line-height: 1.2;
+      text-align: center;
+      text-decoration: none;
+      text-transform: uppercase;
+      transition: background-color 0.22s ease, border-color 0.22s ease, transform 0.16s ease;
+    }
+    .cms-link .icon {
+      width: 18px;
+      height: 18px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.7;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transition: transform 0.26s var(--ease-out);
+    }
+    .cms-link:active {
+      transform: translateY(1px) scale(0.994);
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .cms-link:hover {
+        border-color: var(--charcoal);
+        background: var(--charcoal);
+      }
+      .cms-link:hover .icon {
+        transform: translate(2px, -2px);
+      }
+      .back-link:hover {
+        color: var(--gold-ink);
+      }
+    }
+    .cms-link:focus-visible {
+      outline: 2px solid var(--gold-deep);
+      outline-offset: 4px;
+    }
+
+    .hint {
+      max-width: 44ch;
+      margin-top: 14px;
+      color: var(--muted);
+      font-size: 0.82rem;
+      line-height: 1.6;
+    }
+
+    .pass-foot {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 18px;
+      margin-top: clamp(1.75rem, 4vw, 2.4rem);
+      padding-top: 1rem;
+      border-top: 1px solid var(--hairline);
+    }
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 44px;
+      color: var(--ink);
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      text-decoration: underline;
+      text-decoration-color: var(--gold-deep);
+      text-decoration-thickness: 1px;
+      text-underline-offset: 5px;
+      transition: color 0.2s ease;
+    }
+    .back-link svg {
+      width: 15px;
+      height: 15px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.7;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .pass-note {
+      color: var(--muted);
+      font-size: 0.72rem;
+      letter-spacing: 0.02em;
+      line-height: 1.5;
+    }
+
+    @media (max-width: 560px) {
+      .stage {
+        padding: 0.9rem;
+      }
+      .pass::after {
+        inset: 7px;
+      }
+      .lockup img {
+        width: 48px;
+        height: 48px;
+      }
+      .brand-name {
+        font-size: 1.46rem;
+      }
+      .cms-link {
+        width: 100%;
+      }
+      .pass-foot {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 2px;
+      }
+      .pass-note {
+        padding-bottom: 4px;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="stage">
+    <section class="pass" aria-labelledby="bookmark-title">
+      <header class="lockup">
+        <img src="../assets/logo/logo.png" alt="Flora Bloom emblem" width="54" height="54" decoding="async">
+        <div>
+          <p class="brand-name">Flora Bloom</p>
+          <p class="brand-sub">Morbi, Gujarat</p>
+        </div>
+      </header>
+
+      <div class="pass-body">
+        <p class="eyebrow">Owner bookmark</p>
+        <h1 id="bookmark-title">Open <em>Pages CMS.</em></h1>
+        <p class="lede">Products, prices, stock and store settings for Flora Bloom are edited in Pages CMS.</p>
+
+        <div class="actions">
+          <!-- PAGES CMS URL: replace the href below with your Pages CMS link when ready. -->
+          <a class="cms-link" id="cms-link" href="https://app.pagescms.org/" target="_blank" rel="noopener noreferrer">
+            <span>Open Pages CMS</span>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 17 17 7M8.5 7H17v8.5"/></svg>
+            <span class="sr-only">(opens in a new tab)</span>
+          </a>
+          <p class="hint">Sign in with GitHub when prompted, then open Products or Store Settings.</p>
+        </div>
+      </div>
+
+      <footer class="pass-foot">
+        <a class="back-link" href="../">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19.5 12h-14M11 6.5 5.5 12l5.5 5.5"/></svg>
+          Back to the shop
+        </a>
+        <p class="pass-note">Unlisted bookmark &middot; not linked from the shop</p>
+      </footer>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,6 +1,12 @@
 # Local render-audit evidence folders (never deployed, never committed)
 .gate*/
 
+# Local scratch, temp and incoming asset-drop folders
+tmp/
+temp/
+incoming/
+*.tmp
+
 # Dependencies (the site itself has none; this guards against stray tooling)
 node_modules/
 
