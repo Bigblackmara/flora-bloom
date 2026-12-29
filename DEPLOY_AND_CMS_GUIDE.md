@@ -16,24 +16,27 @@ Flora Bloom is a static website. The finished site is the `dist\` folder inside 
 ```text
 Owner or client
   -> Pages CMS (https://app.pagescms.org), configured by .pages.yml
-  -> commits to GitHub repository, branch main
-  -> Cloudflare Pages
-       Automatic: Git-connected Pages project deploys each commit to main
-       Manual: wrangler uploads local dist/ to the direct-upload project
-  -> live site (https://flora-bloom-b08.pages.dev/ until a custom domain is connected)
+  -> commits to GitHub repository Bigblackmara/flora-bloom, branch main
+  -> GitHub Actions workflow ".github/workflows/deploy-pages.yml" (every push to main)
+  -> Cloudflare Pages project "flora-bloom" (Wrangler direct upload of dist/)
+  -> live site https://flora-bloom-b08.pages.dev/ (until a custom domain is connected)
   -> visitor's browser loads dist/index.html, app.js, data/catalog.json, data/settings.json
 WhatsApp buttons -> https://wa.me/917357321928 with a pre-filled message
 ```
+
+Cloudflare's native Git integration is not connected on this account: attempts to create or connect a Git-backed Pages project returned Cloudflare API error `8000011` ("internal issue with your Cloudflare Pages Git installation"), which requires a GitHub App installation/OAuth click in a browser. The GitHub Actions workflow supplies the same push-to-`main` auto-deploy by uploading `dist/` to the existing Pages project with Wrangler.
 
 ### Current reference
 
 | Item | Current setting |
 |---|---|
 | Live site | https://flora-bloom-b08.pages.dev/ |
-| Cloudflare Pages project | `flora-bloom` (direct upload), Cloudflare account ID `36ca4581405d6622823ef6d56f060380` |
-| Cloudflare build configuration | Framework preset `None`; build command empty; output directory `dist` |
-| GitHub | Branch `main`; no remote configured yet (see Step 1) |
+| GitHub repository | https://github.com/Bigblackmara/flora-bloom (public, default branch `main`) |
+| Auto-deploy | `.github/workflows/deploy-pages.yml` runs on every push to `main` (and manual dispatch) and deploys `dist/` to Cloudflare Pages project `flora-bloom`; repository secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` are configured |
+| Cloudflare Pages project | `flora-bloom` (Wrangler direct upload; production URL `https://flora-bloom-b08.pages.dev/`), account ID `36ca4581405d6622823ef6d56f060380` |
+| Cloudflare build configuration | No build step: framework preset `None`; build command empty; output directory `dist` is uploaded as-is |
 | Pages CMS configuration | `.pages.yml` at the repository root |
+| Owner bookmark | `/admin/` (unlisted, `noindex, nofollow`, links to https://app.pagescms.org/) |
 | Products | 24 in `dist/data/catalog.json`; all prices blank at hand-off |
 | WhatsApp | +91 73573 21928 (`wa.me/917357321928`), set in Store Settings |
 | Instagram | @flora._.candle_3 |
@@ -44,6 +47,7 @@ WhatsApp buttons -> https://wa.me/917357321928 with a pre-filled message
 ```text
 flora-bloom/
 |-- .pages.yml                  Pages CMS config: Products, Store Settings, product media
+|-- .github/workflows/deploy-pages.yml  Auto-deploy dist/ to Cloudflare Pages on push to main
 |-- DEPLOY_AND_CMS_GUIDE.md     This guide
 |-- CLIENT_HOWTO.txt            Forwardable client instructions for WhatsApp
 |-- .gitignore                  Excludes .gate*/, node_modules/, .env*, .wrangler/, logs, etc.
@@ -120,7 +124,9 @@ The top navigation **Gift Sets** link and the footer **Gift Sets** link target `
 
 ## 3. Step 1 - Put the project on GitHub
 
-Do this once. Pages CMS reads and writes the GitHub repository; it does not read the copy on the owner's PC. Cloudflare Pages can then deploy automatically from GitHub.
+The repository is already published at https://github.com/Bigblackmara/flora-bloom with `origin` configured and `main` tracking `origin/main`. The steps below are kept as the reference procedure if the repository ever needs to be recreated.
+
+Pages CMS reads and writes the GitHub repository; it does not read the copy on the owner's PC. GitHub Actions deploys each push to `main`.
 
 **1. Check the local repository.** Open PowerShell in the repository root (`flora-bloom\`) and run:
 
@@ -188,74 +194,67 @@ Pages CMS is the hosted editing interface at https://app.pagescms.org. It reads 
 
 Every **Save** in Pages CMS creates a Git commit directly in GitHub. It does not change the copy of the site on your PC. If you edit locally later, run `git pull` first so you do not work from an old copy.
 
-## 5. Step 3 - Publish with Cloudflare Pages
+## 5. Step 3 - How the site is published
 
-### Current deployment (manual direct upload)
+### Current setup (active): GitHub Actions auto-deploy to Cloudflare Pages
 
-The existing Cloudflare Pages project is `flora-bloom` (account ID `36ca4581405d6622823ef6d56f060380`), live at https://flora-bloom-b08.pages.dev/. It is a direct-upload project. A direct-upload project does not rebuild when Pages CMS commits to GitHub.
+The live site is the Cloudflare Pages project `flora-bloom` (account ID `36ca4581405d6622823ef6d56f060380`), served at https://flora-bloom-b08.pages.dev/. It is a Wrangler direct-upload project. Cloudflare's native Git integration is **not** active: attempts to create a Git-backed project or connect the repository through the Cloudflare API failed with HTTP 401 / error `8000011` ("internal issue with your Cloudflare Pages Git installation"). Fixing that requires a one-time browser sign-in to GitHub and Cloudflare to install/authorize the Cloudflare Pages GitHub App.
 
-Cloudflare Pages settings for this static site:
+To make every push to `main` deploy automatically anyway, the repository includes `.github/workflows/deploy-pages.yml`:
 
-| Setting | Value |
-|---|---|
-| Production branch | `main` |
-| Framework preset | `None` |
-| Build command | Leave empty |
-| Build output directory | `dist` |
-| Root directory | Leave blank/default |
+- **Trigger:** every push to `main` (including every Pages CMS Save) plus manual dispatch from the Actions tab.
+- **Runner:** GitHub Actions `ubuntu-latest`, Node.js 24.
+- **Command:** `npx --yes wrangler@4 pages deploy dist --project-name=flora-bloom --branch=main`.
+- **Auth:** repository secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`, used only inside the workflow and never written to the repository. Replace them in GitHub **Settings > Secrets and variables > Actions** if the Cloudflare token is revoked.
+- **Result:** uploads `dist/` as a production deployment of `flora-bloom`. Runs usually finish in 1-3 minutes. A failed run leaves the previous live version in place.
 
-No environment variables are required.
+Check deployment status at https://github.com/Bigblackmara/flora-bloom/actions. No Cloudflare build step is needed: framework preset `None`, build command empty, output `dist/` uploaded as-is.
 
-### Option A (recommended): automatic deploys from GitHub
+### Optional: switch to Cloudflare's native Git integration later
 
-1. In the Cloudflare dashboard, open **Workers & Pages**, choose **Create**, then **Pages**, then **Connect to Git**. Menu wording varies slightly by dashboard version.
-2. Connect GitHub and select the repository with the site. If the existing `flora-bloom` project offers a Git connection option, connect it there. If it does not, create a new Pages project with a distinct name such as `flora-bloom-git`.
-3. Set the production branch to `main`, framework preset to `None`, build command blank, build output directory `dist`, and root directory blank/default. Deploy.
-4. Open the new project's `*.pages.dev` address and check the homepage, catalog, and a WhatsApp button.
-5. From then on, every commit to `main` (including every Pages CMS save) starts a new deployment automatically. No local command or manual upload is needed. Normal deploys finish within a few minutes; check the project's **Deployments** list for status. A failed deploy leaves the previous live version in place.
+If the owner wants Cloudflare's own Git integration instead of GitHub Actions:
 
-Important when moving from the direct-upload project:
+1. Sign in to GitHub in a browser as the repository owner and authorize the Cloudflare Pages GitHub App for `Bigblackmara/flora-bloom` when prompted from the Cloudflare dashboard.
+2. In Cloudflare **Workers & Pages**, open `flora-bloom` (or create a new Pages project such as `flora-bloom-git`) and choose **Connect to Git** / **Connect a repository**.
+3. Select `Bigblackmara/flora-bloom`, branch `main`, framework preset `None`, build command blank, output directory `dist`, root directory blank/default.
+4. If a new project is created, its `*.pages.dev` address changes. Update the six metadata URLs in `dist/index.html` (see Step 4), change `--project-name` in `.github/workflows/deploy-pages.yml` or remove the workflow, and re-check the live site.
 
-- An existing direct-upload project may not offer "Connect to Git" in the dashboard. A new Git-connected project is the clean solution.
-- A new project gets its own `*.pages.dev` address. Until a custom domain is attached, that new address is the live site. The old `https://flora-bloom-b08.pages.dev/` address belongs to the direct-upload project and will keep showing the old build.
-- When you attach a custom domain, attach it to the project that should serve production (the Git-connected project). Do not assign the same custom domain to both projects. Leaving the old project in place as an unused archive is fine once the new site is verified.
+### Manual deploy fallback (Wrangler)
 
-### Option B: manual deploy with Wrangler
-
-Use this only while you are still on the existing direct-upload project. Run these commands from inside `flora-bloom\`:
+Run these from inside `flora-bloom\` only if Actions is unavailable:
 
 ```powershell
 git pull --ff-only
 npx wrangler@latest pages deploy dist --project-name flora-bloom --branch main
 ```
 
-- `git pull --ff-only` brings Pages CMS commits from GitHub into the local folder. **Always pull before deploying manually.** Pages CMS edits happen in GitHub, not on the PC; deploying a stale local `dist\` can overwrite newer CMS changes on the live direct-upload site.
-- The first Wrangler run opens a browser window for Cloudflare login. Node.js/npm must be installed. No API token is needed, and no token should be stored in this repository.
-- After a Pages CMS save, run both commands to publish. Without a pull, the local files are out of date.
+- **Always pull first:** Pages CMS edits happen in GitHub, not on the PC; deploying a stale local `dist\` would overwrite newer CMS edits on the live site.
+- The first interactive Wrangler run opens a browser window for Cloudflare login; on CI, Wrangler uses the repository secrets instead.
+- Prefer the Actions route so every CMS Save publishes without local commands.
 
-### Which option to use
+### Which path to use
 
-| | Option A: Git-connected | Option B: manual Wrangler |
+| | GitHub Actions (current) | Manual Wrangler |
 |---|---|---|
-| Trigger | Every commit to `main`, including Pages CMS saves | A person runs the command after each change |
+| Trigger | Every push to `main`, including Pages CMS saves | A person runs the command after each change |
 | Local setup needed | None for routine edits | `git pull` and Wrangler each time |
-| CMS edits go live | Automatically | After pull plus deploy |
-| Recommended for | Normal operation | Temporary fallback only |
+| CMS edits go live | Automatically after the workflow run succeeds | After pull plus deploy |
+| Recommended for | Normal operation | Emergency fallback only |
 
 ## 6. Step 4 - Custom domain and metadata
 
 ### Attach the domain to Cloudflare Pages
 
 1. Complete domain registration and any registrar requirements first. For a `.in` domain, the registrar account must be activated and KYC completed before the domain can resolve; this can take time. Keep using the `*.pages.dev` URL until the domain is live.
-2. In the Cloudflare dashboard, open the Pages project that should serve production (the Git-connected project if using automatic deploys).
+2. In the Cloudflare dashboard, open the Pages project that serves production (`flora-bloom` under the current GitHub Actions setup).
 3. Go to **Custom domains**, add the hostname you want (root domain or `www`), and follow the DNS instructions Cloudflare shows.
 4. If the domain uses Cloudflare nameservers, Cloudflare can create the needed DNS record. If DNS is managed at another registrar or provider, add the exact CNAME record shown, pointing to the project's `<project>.pages.dev` address (or follow the provider's equivalent for a root domain).
 5. Wait until the custom domain shows as active and HTTPS is issued. Test `https://<your-domain>/` in a private browser window.
-6. If the domain was previously attached to the old direct-upload project, move it to the new Git-connected project so only one project serves it.
+6. Keep the custom domain attached to only one Pages project so two builds never compete for it.
 
 ### Update metadata for the final URL
 
-All canonical, social, and structured-data URLs in `dist/index.html` currently point to `https://flora-bloom-b08.pages.dev/`. After the final production URL is known, update these six places:
+All six canonical, social, and structured-data URLs in `dist/index.html` already point to the current live production URL, `https://flora-bloom-b08.pages.dev/`. If a custom domain is connected later, update these six places:
 
 | Location in `dist/index.html` | Current value | Change to |
 |---|---|---|
@@ -278,7 +277,7 @@ git commit -m "Update metadata for custom domain"
 git push
 ```
 
-A Git-connected Pages project deploys this push automatically. If you are still on manual deployment, run the Wrangler command from Step 3 as well. After deployment, check the page source for the new canonical URL, and share the site once in a fresh chat to check the link preview. Existing WhatsApp chats may keep an older cached preview.
+The GitHub Actions workflow deploys this push automatically. Watch the run at https://github.com/Bigblackmara/flora-bloom/actions, then check the page source for the new canonical URL and share the site once in a fresh chat to check the link preview. Existing WhatsApp chats may keep an older cached preview.
 
 ## 7. Day-to-day editing checklist (Pages CMS)
 
@@ -338,33 +337,33 @@ A Git-connected Pages project deploys this push automatically. If you are still 
 
 | Symptom | Likely cause | Fix |
 |---|---|---|
-| Site still shows old text, price, or stock after Save | Save was not committed; deployment is still running; browser cached the old page; the Cloudflare project is not Git-connected; or the wrong branch/project is being viewed | Hard-refresh (Ctrl+F5) or open a private window. Check GitHub for the latest commit on `main`. Open Cloudflare Pages > project > Deployments and confirm a deployment for that commit succeeded. If you are viewing the direct-upload `flora-bloom` project, remember it does not rebuild from GitHub: create/use the Git-connected project (Step 3, Option A) or pull and deploy with Wrangler. |
+| Site still shows old text, price, or stock after Save | Save was not committed; deployment is still running; browser cached the old page; the Cloudflare project is not Git-connected; or the wrong branch/project is being viewed | Hard-refresh (Ctrl+F5) or open a private window. Check GitHub for the latest commit on `main`, then open the repository's Actions tab and confirm the `Deploy to Cloudflare Pages` run succeeded. Open Cloudflare Pages > `flora-bloom` > Deployments to confirm the new production deployment is active. If the workflow failed, inspect its log or run the manual Wrangler fallback in Step 3. |
 | Price still says **Price on WhatsApp** | Price is blank, `0`, or not a positive number; the change was not deployed; the page or tab is stale; or the bag contains another unpriced item | Enter digits only, for example `749` (no symbol, commas, or text), Save, and confirm `priceINR` in GitHub's `dist/data/catalog.json` is `749` (not `null`, `0`, or `""`). Check the latest deployment, then refresh. A mixed bag shows a priced subtotal plus **Price on WhatsApp** if any item is unpriced. |
 | Product photo is broken or missing | Photo was not fully uploaded; it was not selected in **Product photo**; the image path is wrong or has different capitalization; the file is outside `dist/assets/products/`; or the deploy is pending | Upload the photo in **Media**, open the product, choose it in **Product photo**, and Save. The `image` value must be `/assets/products/<file>` and that file must exist in `dist/assets/products/` on GitHub. Use kebab-case WebP, 4:5, max 1000 px on the longest edge, under about 200 KB. Refresh after the new deployment finishes. |
 | WhatsApp opens the wrong chat or shows an invalid number | `whatsappNumber` has the wrong digits or is missing the country code; the old Settings value is still cached/deployed; or the page is stale | In **Store Settings**, set `whatsappNumber` to digits only with country code, no `+`, spaces, or dashes, for example `917357321928`. Save, check that `dist/data/settings.json` on GitHub has the same digits, wait for deployment, refresh, and test a product button, the bag button, and the bulk gifting button. |
 | `.in` domain does not resolve, cannot be attached, or HTTPS stays pending | Registrar account or KYC is incomplete; domain registration is still processing; DNS records are missing or still propagating; the domain is still attached to the old Pages project; or the certificate is still being issued | Complete registrar KYC/account activation and confirm the domain is active. In Cloudflare Pages > project > Custom domains, check the domain status and add the exact DNS record shown. Make sure only the intended Pages project holds the domain. Wait for DNS and certificate issuance, and keep using the `*.pages.dev` URL until it is active. |
 | Pages CMS does not show Products or Store Settings | Repository is private on the free tier; `.pages.yml` is missing or not at the repository root; or Pages CMS is connected to the wrong repo/branch | Make the repository public, confirm `.pages.yml` is at the root of `main`, then remove and re-add the repository in Pages CMS. |
 | Client cannot sign in or see the repo in Pages CMS | Invite was not accepted; the client signed in with a different GitHub account; or the repo is private | Accept the invite email using the invited GitHub account, resend the invite if needed, and sign in at https://app.pagescms.org with that same account. |
-| Manual deploy wiped out newer CMS edits | Local `dist/` was behind GitHub when Wrangler uploaded it | In `flora-bloom\`, run `git pull --ff-only`, then rerun the Wrangler deploy command. Prevent this by using the Git-connected project (Option A) so local uploads are not part of routine publishing. |
-| New Git-connected project shows the old site or a domain error | The custom domain is still assigned to the old direct-upload project, or the old link is still being shared | Move the custom domain from the old project to the new one. Share the new `*.pages.dev` address until the domain is active. Do not assign the same domain to two Pages projects. |
+| Manual deploy wiped out newer CMS edits | Local `dist/` was behind GitHub when Wrangler uploaded it | In `flora-bloom\`, run `git pull --ff-only`, then rerun the Wrangler deploy command. Prevent this by letting the GitHub Actions workflow publish (push to `main`) instead of running local manual uploads. |
+| New Pages project shows the old site or a domain error | The custom domain is assigned to a different Pages project, or the old link is still being shared | Attach the custom domain to the project that should serve production and remove it from any other project. Share the project's `*.pages.dev` address until the domain is active. Do not assign the same domain to two Pages projects. |
 | `git push` is rejected because the remote has work | The GitHub repository was created with a README, license, or other initial file, or another commit already exists on the remote | For a first push, it is simplest to create a new empty GitHub repository. Otherwise fetch and reconcile histories with a developer before pushing. |
 
 ## 9. Security and operations notes
 
-- **Never commit secrets.** Do not put Cloudflare API tokens, GitHub personal access tokens, passwords, `.env` files, private keys, or customer data in the repository, docs, screenshots, or chat messages. This setup needs no stored API token: Wrangler uses an interactive browser login, and Pages CMS uses GitHub authorization.
+- **Never commit secrets.** Do not put Cloudflare API tokens, GitHub personal access tokens, passwords, `.env` files, private keys, or customer data in the repository, docs, screenshots, or chat messages. The GitHub Actions workflow authenticates with repository secrets (`CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`); those values must stay in GitHub Secrets and never be committed, pasted into docs, or shared in chat. Pages CMS uses GitHub authorization.
 - `.gitignore` ignores local audit output, dependencies, environment files (`.env`, `.env.*`), logs, and local Wrangler/Pages state. Do not force-add ignored files. Never place credentials in a Git remote URL.
 - If Git or GitHub asks for a token, use browser sign-in, Git Credential Manager, or a fine-grained token kept in the operating system credential store. Do not paste tokens into files or share them on WhatsApp.
 - **The GitHub repository is public.** Everything in `dist/` and `.pages.yml` is visible to anyone. That is normal for a public marketing site and exposes only business information (brand copy, catalog, prices, business WhatsApp number, Instagram handle). Do not add order logs, customer phone numbers, internal notes, or any private data.
 - **The site has no backend.** Orders arrive in WhatsApp, and the order bag lives only in the visitor's browser. There are no customer accounts or payment details on the site.
 - **Limit access.** Invite the client with their own GitHub account; do not share a single login. Enable two-factor authentication on GitHub, Cloudflare, and the domain registrar. Remove GitHub or Pages CMS access when someone no longer needs it.
-- **Recovery.** Every Pages CMS save is a Git commit. A Git-connected Pages deployment is tied to a commit, so the history shows what went live. A developer can inspect or revert a mistaken change through Git history; keeping the repository on GitHub is the backup.
+- **Recovery.** Every Pages CMS save is a Git commit, and the GitHub Actions run for that commit deploys the site, so the history shows what went live. A developer can inspect or revert a mistaken change through Git history; keeping the repository on GitHub is the backup.
 
 ## 10. Hand-off checklist
 
-- [ ] GitHub repository is public and `main` contains `.pages.yml`, `dist/`, and all 24 product photos.
+- [x] GitHub repository is public at https://github.com/Bigblackmara/flora-bloom and `main` contains `.pages.yml`, `dist/`, and all 24 product photos.
 - [ ] Pages CMS is connected to the repository and branch `main`; the client invite has been accepted.
-- [ ] The production Cloudflare Pages project is Git-connected to `main` with framework `None`, build command blank, and output directory `dist` (or the manual Wrangler process is still in use).
+- [x] The GitHub repository is public and the `Deploy to Cloudflare Pages` workflow deploys every push to `main` into the `flora-bloom` Pages project (framework `None`, no build step, `dist/` uploaded as-is); repository secrets are configured.
 - [ ] Custom domain is attached to the production project, HTTPS is active, and the six URL references in `dist/index.html` use the final URL.
-- [ ] A test edit in Pages CMS committed to GitHub and appeared on the live site.
+- [ ] A test edit in Pages CMS committed to GitHub and appeared on the live site (auto-deploy path: GitHub Actions -> Cloudflare Pages).
 - [ ] Product, bag, bulk gifting, and sold-out WhatsApp links open the correct chat (+91 73573 21928) with sensible pre-filled messages.
 - [ ] `CLIENT_HOWTO.txt` has been sent to the owner after the Pages CMS invite.
