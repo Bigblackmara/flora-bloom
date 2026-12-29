@@ -1,0 +1,146 @@
+# Pages CMS configuration for Flora Bloom
+# Reference: https://pagescms.org/docs/reference/
+# Repo root = flora-bloom/. The static website lives in dist/ (Cloudflare Pages output directory).
+# Product photos uploaded in the CMS are saved to dist/assets/products/ and referenced as /assets/products/<file>.
+
+media:
+  input: dist/assets/products
+  output: /assets/products
+
+content:
+  - name: products
+    label: Products
+    type: file
+    path: dist/data/catalog.json
+    list: true
+    fields:
+      - name: name
+        type: string
+        label: Product name
+        required: true
+        description: "Shown on the card and in WhatsApp messages."
+      - name: id
+        type: string
+        label: Product ID
+        required: true
+        description: "Unique lowercase ID with hyphens (e.g. rose-coupe-candle). Used by the order bag — avoid changing it after sharing the link."
+      - name: category
+        type: select
+        label: Category
+        required: true
+        description: "Filter buttons on the website are generated from these categories."
+        options:
+          values:
+            - value: "Glass & Coupe Candles"
+              label: "Glass & Coupe Candles"
+            - value: "Wooden Bowls"
+              label: "Wooden Bowls"
+            - value: "Sculptural & Cute"
+              label: "Sculptural & Cute"
+            - value: "Festive & Diyas"
+              label: "Festive & Diyas"
+            - value: "Wax Sachets & Gifts"
+              label: "Wax Sachets & Gifts"
+      - name: priceINR
+        type: number
+        label: "Price (INR)"
+        required: false
+        description: "Positive number in rupees, e.g. 749. Leave empty (or 0) to show **Price on WhatsApp** for this piece."
+      - name: inStock
+        type: boolean
+        label: In stock
+        default: true
+        description: "Turn off to show **Sold Out** (the photo dims, Add to Bag is disabled, and the WhatsApp button becomes **Ask When Back in Stock**)."
+      - name: badge
+        type: select
+        label: Badge
+        required: false
+        default: ""
+        description: "Optional corner label on the product card."
+        options:
+          values:
+            - value: ""
+              label: None
+            - value: Bestseller
+              label: Bestseller
+            - value: New
+              label: New
+            - value: Festive
+              label: Festive
+            - value: Limited
+              label: Limited
+      - name: image
+        type: image
+        label: Product photo
+        required: true
+        description: "Portrait 4:5 (800 × 1000 px, under 200 KB). Upload to the media library, then pick it here. Stored as `/assets/products/your-file.webp`."
+      - name: scentNotes
+        type: string
+        label: Scent notes
+        required: false
+        description: "Short line shown under the product name. Leave empty to hide it."
+      - name: sizeOrBurnTime
+        type: string
+        label: Size & burn time
+        required: false
+        description: "Shown in quick view, e.g. `180 g · 35–40 hours`. Leave empty to hide this row."
+      - name: description
+        type: text
+        label: Description
+        required: false
+        description: "A short paragraph shown in quick view."
+
+  - name: settings
+    label: Store Settings
+    type: file
+    path: dist/data/settings.json
+    fields:
+      - name: brandName
+        type: string
+        label: Brand name
+        required: true
+      - name: tagline
+        type: string
+        label: Tagline
+        description: "Short line in the footer."
+      - name: whatsappNumber
+        type: string
+        label: WhatsApp number
+        required: true
+        description: "Country code + number, digits only, no + or spaces. Example: `917357321928`"
+      - name: instagramHandle
+        type: string
+        label: Instagram handle
+        description: "With the @ symbol, e.g. `@flora._.candle_3`"
+      - name: city
+        type: string
+        label: City
+        description: "Example: Morbi, Gujarat"
+      - name: announcementBar
+        type: object
+        label: Announcement bar
+        collapsible: true
+        fields:
+          - name: enabled
+            type: boolean
+            label: Show announcement bar
+            default: true
+          - name: text
+            type: string
+            label: Announcement text
+      - name: heroTitle
+        type: text
+        label: Homepage headline
+        description: "Each line becomes one line of the big headline. Wrap words in *asterisks* to make them italic gold — e.g. starts with a *match.*"
+      - name: heroSubtitle
+        type: text
+        label: Homepage subheading
+        description: "Short paragraph shown under the homepage headline."
+      - name: bulkOrderMessage
+        type: text
+        label: Bulk / gifting WhatsApp message
+        description: "Pre-filled message when someone taps the Bulk & Custom Gifting button."
+
+settings:
+  content:
+    merge: true

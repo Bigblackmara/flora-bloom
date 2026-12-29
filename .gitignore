@@ -1,0 +1,25 @@
+# Local render-audit evidence folders (never deployed, never committed)
+.gate*/
+
+# Dependencies (the site itself has none; this guards against stray tooling)
+node_modules/
+
+# OS clutter
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs and tooling caches
+*.log
+.wrangler/
+.pages/
+__pycache__/
+*.pyc
+
+# Local secrets and environment files
+.env
+.env.*
+
+# Editors / IDEs
+.vscode/
+.idea/

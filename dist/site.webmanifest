@@ -1,0 +1,24 @@
+{
+  "name": "Flora Bloom — Hand-Poured Soy Candles & Gift Hampers",
+  "short_name": "Flora Bloom",
+  "description": "Small-batch soy candles, sculptural pieces and gift hampers, hand-poured in Morbi, Gujarat. Order on WhatsApp.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#14110E",
+  "theme_color": "#14110E",
+  "icons": [
+    {
+      "src": "assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

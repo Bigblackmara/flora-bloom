@@ -1,0 +1,10 @@
+Hi! Here is how to update the Flora Bloom website from your phone. It takes just a few minutes.
+
+Before you start: accept the Pages CMS invite email, and create a free GitHub account if you do not already have one. You will sign in with GitHub.
+
+1. Open https://app.pagescms.org and sign in with GitHub.
+2. Tap Products, open a piece, and make your changes: type a price, switch In stock off when sold out, or edit the text. Tap Save. Prices are optional: leave the price blank and the site shows "Price on WhatsApp".
+3. To add a new photo, open Media, upload the picture from your phone, then open the product and choose it as the Product photo. Tap Save.
+4. Every Save updates the website automatically. Open the site to check your change, then watch WhatsApp for orders.
+
+Message me if anything looks unclear or does not update.
