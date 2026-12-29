@@ -28,7 +28,7 @@ content:
         type: select
         label: Category
         required: true
-        description: "Filter buttons on the website are generated from these categories."
+        description: "Filter buttons on the website are generated from these categories. Handmade Soaps stays visible with a Coming Soon panel until its first product is added."
         options:
           values:
             - value: "Glass & Coupe Candles"
@@ -41,6 +41,8 @@ content:
               label: "Festive & Diyas"
             - value: "Wax Sachets & Gifts"
               label: "Wax Sachets & Gifts"
+            - value: "Handmade Soaps"
+              label: "Handmade Soaps"
       - name: priceINR
         type: number
         label: "Price (INR)"

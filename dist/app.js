@@ -19,6 +19,18 @@
   var PRICE_ON_REQUEST = 'Price on WhatsApp';
   var DEFAULT_CARE = 'Trim the wick to 5 mm before each light and keep the candle away from draughts.';
 
+  // Categories that stay visible in the catalog pills even before their first
+  // product is added in Pages CMS. Once a product uses the category label,
+  // its real cards replace the Coming Soon panel automatically.
+  var PERSISTENT_CATEGORIES = [
+    {
+      label: 'Handmade Soaps',
+      comingSoonTitle: 'Handmade Soaps \u2014 Coming Soon',
+      comingSoonNote: 'Small-batch handmade soaps are curing now \u2014 message us to hear first when they launch.',
+      enquiryMessage: "I'd like to enquire about your handmade soaps."
+    }
+  ];
+
   function $(selector, scope) {
     return (scope || document).querySelector(selector);
   }
@@ -254,6 +266,7 @@
   var products = [];
   var productById = new Map();
   var categories = [{ id: 'all', label: 'All' }];
+  var persistentCategoryInfo = Object.create(null);
 
   function normalizeProduct(raw) {
     if (!raw || typeof raw !== 'object') return null;
@@ -291,9 +304,35 @@
     });
 
     categories = [{ id: 'all', label: 'All' }];
+    persistentCategoryInfo = Object.create(null);
     var categorySlugs = Object.create(null);
     var usedIds = Object.create(null);
     usedIds.all = true;
+
+    // Reserve persistent categories first so matching products reuse the same
+    // slug, then append them last so they sit after the live categories.
+    var persistent = [];
+    PERSISTENT_CATEGORIES.forEach(function (entry) {
+      var label = toText(entry && entry.label);
+      if (!label) return;
+      var base = slugify(label) || 'more';
+      var id = base;
+      var n = 2;
+      while (usedIds[id]) {
+        id = base + '-' + n;
+        n += 1;
+      }
+      usedIds[id] = true;
+      categorySlugs[label] = id;
+      persistent.push({
+        id: id,
+        label: label,
+        comingSoonTitle: toText(entry.comingSoonTitle) || (label + ' \u2014 Coming Soon'),
+        comingSoonNote: toText(entry.comingSoonNote) || 'New pieces are being prepared in small batches. Message us to hear first when they arrive.',
+        enquiryMessage: toText(entry.enquiryMessage) || ("I'd like to enquire about " + label.toLowerCase() + '.')
+      });
+    });
+
     products.forEach(function (product) {
       if (!product.category) {
         product.categoryId = '';
@@ -314,6 +353,11 @@
       categorySlugs[product.category] = id;
       categories.push({ id: id, label: product.category });
       product.categoryId = id;
+    });
+
+    persistent.forEach(function (entry) {
+      categories.push({ id: entry.id, label: entry.label });
+      persistentCategoryInfo[entry.id] = entry;
     });
 
     activeFilter = 'all';
@@ -479,6 +523,27 @@
     }).join('');
   }
 
+  function emptyCategoryHTML(filterId) {
+    var label = categoryLabel(filterId);
+    var info = persistentCategoryInfo[filterId] || {
+      label: label,
+      comingSoonTitle: label + ' \u2014 Coming Soon',
+      comingSoonNote: 'New pieces are being prepared in small batches. Message us to hear first when they arrive.',
+      enquiryMessage: "I'd like to enquire about " + label.toLowerCase() + '.'
+    };
+    var message = 'Hi ' + activeSettings.brandName + ', ' + info.enquiryMessage;
+    return '' +
+      '<div class="category-empty-panel">' +
+        '<span class="category-empty-mark" aria-hidden="true">' + iconHTML('i-spark') + '</span>' +
+        '<p class="category-empty-kicker">Small-batch launch</p>' +
+        '<h3 class="category-empty-title">' + escapeHTML(info.comingSoonTitle) + '</h3>' +
+        '<p class="category-empty-note">' + escapeHTML(info.comingSoonNote) + '</p>' +
+        '<a class="btn btn-gold category-empty-cta" href="' + escapeHTML(whatsappLink(message)) + '" target="_blank" rel="noopener noreferrer">' +
+          iconHTML('i-whatsapp') + '<span>Enquire on WhatsApp</span>' +
+        '</a>' +
+      '</div>';
+  }
+
   function productCardHTML(product) {
     var id = escapeHTML(product.id);
     var name = escapeHTML(product.name);
@@ -550,6 +615,20 @@
         );
       }
     });
+
+    var emptyState = valid !== 'all' && shown === 0;
+    var grid = $('#product-grid');
+    if (grid) grid.hidden = emptyState;
+    var emptyEl = $('#category-empty');
+    if (emptyEl) {
+      if (emptyState) {
+        emptyEl.innerHTML = emptyCategoryHTML(valid);
+        emptyEl.hidden = false;
+      } else {
+        emptyEl.hidden = true;
+        emptyEl.innerHTML = '';
+      }
+    }
 
     var countEl = $('#results-count');
     if (countEl) {
@@ -888,8 +967,13 @@
   function showLoadError(customText) {
     var box = $('#catalog-error');
     var grid = $('#product-grid');
+    var emptyEl = $('#category-empty');
     var countEl = $('#results-count');
     if (grid) grid.hidden = true;
+    if (emptyEl) {
+      emptyEl.hidden = true;
+      emptyEl.innerHTML = '';
+    }
     if (countEl) countEl.textContent = 'Collection unavailable';
     if (!box) return;
     var title = customText ? 'The collection is being updated.' : 'We couldn\u2019t load the collection just now.';
@@ -927,6 +1011,11 @@
     if (box) {
       box.hidden = true;
       box.innerHTML = '';
+    }
+    var emptyEl = $('#category-empty');
+    if (emptyEl) {
+      emptyEl.hidden = true;
+      emptyEl.innerHTML = '';
     }
     activeFilter = 'all';
     applyFilter('all', { animate: false });

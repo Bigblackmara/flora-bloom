@@ -82,7 +82,7 @@ Do not edit `index.html`, `styles.css`, or `app.js` for routine copy, price, sto
 |---|---|---|
 | `name` | Yes | Product name on cards, quick view, bag, and WhatsApp messages. Keep it free of emoji. |
 | `id` | Yes | Stable, unique lowercase slug with hyphens, for example `strawberry-coupe-candle`. The order bag identifies items by this ID. Never change it after sharing the site; duplicate IDs are ignored by the page and a changed ID drops the item from an existing visitor's bag. |
-| `category` | Yes | One of the five values listed under "Categories and navigation" below. Drives the filter pills. |
+| `category` | Yes | One of the six values listed under "Categories and navigation" below. Drives the filter pills. |
 | `priceINR` | No | A positive number such as `749` (digits only, no currency symbol or commas). Blank or `0` shows **Price on WhatsApp** on the card, in quick view, and in the bag; the WhatsApp message asks for the price. A number shows a formatted INR price and updates single-item and bag totals. |
 | `inStock` | No (defaults on) | When off: the card shows a **Sold Out** badge, the photo is dimmed, Add to Bag is disabled, and the WhatsApp link becomes **Ask When Back in Stock** with a restock message. Quick view also disables Add to Bag and shows Sold Out. The product stays visible and is not deleted. |
 | `badge` | No | Optional corner label on the product card: `None`, `Bestseller`, `New`, `Festive`, or `Limited`. When an item is sold out, the Sold Out badge takes priority over this label. |
@@ -110,17 +110,18 @@ Bag totals: if every item in the bag has a price, the bag shows a full total. If
 
 ### Categories and navigation
 
-The five category choices fixed in `.pages.yml` are:
+The six category choices fixed in `.pages.yml` are:
 
 - `Glass & Coupe Candles`
 - `Wooden Bowls`
 - `Sculptural & Cute`
 - `Festive & Diyas`
 - `Wax Sachets & Gifts`
+- `Handmade Soaps`
 
-Filter pills are generated automatically from the products in `catalog.json`: `All` is always first, followed by each category that has at least one product. A category with no products gets no pill.
+Filter pills are generated automatically from the products in `catalog.json`: `All` is always first, followed by each category that has at least one product. `Handmade Soaps` is also listed in `PERSISTENT_CATEGORIES` in `dist/app.js`, so its pill and the header/footer **Handmade Soaps** jump links always stay visible. While no product uses `category: "Handmade Soaps"`, selecting it shows a **Handmade Soaps — Coming Soon** panel with an **Enquire on WhatsApp** button. As soon as the first product with that category is saved in Pages CMS, the panel disappears automatically and the real product cards, quick view, and order bag take over.
 
-The top navigation **Gift Sets** link and the footer **Gift Sets** link target `wax-sachets-gifts` (Wax Sachets & Gifts). The footer **Festive & Diyas** link targets `festive-diyas` (Festive & Diyas). These targets are `data-jump-filter` attributes in `dist/index.html`. Do not rename those two categories unless you also edit those navigation links (and the matching `.pages.yml` options). Adding a sixth category is a developer change, not a routine CMS edit.
+The top navigation **Gift Sets** link and the footer **Gift Sets** link target `wax-sachets-gifts` (Wax Sachets & Gifts). The header and footer **Handmade Soaps** links target `handmade-soaps`. The footer **Festive & Diyas** link targets `festive-diyas` (Festive & Diyas). These targets are `data-jump-filter` attributes in `dist/index.html`. Do not rename these categories unless you also edit those navigation links and the matching `.pages.yml` options. Adding another category is a developer change, not a routine CMS edit; to keep a new empty category visible before its first product, also add it to `PERSISTENT_CATEGORIES` in `dist/app.js` and add matching jump links.
 
 ## 3. Step 1 - Put the project on GitHub
 
@@ -294,7 +295,7 @@ The GitHub Actions workflow deploys this push automatically. Watch the run at ht
 
 1. Open **Media** and upload the product photo first. Use a lowercase kebab-case file name such as `rose-coupe-candle.webp`. Wait for the upload to finish.
 2. Open **Products** and add a new item.
-3. Fill in **Product name** (no emoji), **Product ID** (unique lowercase letters, numbers, and hyphens, for example `rose-coupe-candle`), and **Category** (one of the five allowed values).
+3. Fill in **Product name** (no emoji), **Product ID** (unique lowercase letters, numbers, and hyphens, for example `rose-coupe-candle`), and **Category** (one of the six allowed values, including `Handmade Soaps`).
 4. Leave **Price (INR)** blank if the price should show as **Price on WhatsApp**, or enter digits only. Choose **In stock**, an optional **Badge**, the photo in **Product photo**, and fill in scent notes, size/burn time, and description as needed.
 5. Click **Save**. Refresh the live site and check the card, filter pill, quick view, Add to Bag, and the product's WhatsApp message.
 

@@ -507,6 +507,8 @@ button:disabled {
   position: relative;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  min-width: 44px;
   min-height: 44px;
   padding-block: 6px;
   color: var(--ink);
@@ -1187,6 +1189,77 @@ button:disabled {
 }
 .catalog-error-actions .btn:disabled {
   opacity: 0.65;
+}
+.category-empty-panel {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  overflow: hidden;
+  padding: clamp(2.5rem, 6.5vw, 4.75rem) clamp(1.25rem, 5vw, 4rem);
+  border: 1px solid rgba(215, 180, 106, 0.4);
+  border-radius: var(--radius);
+  background:
+    radial-gradient(72% 90% at 50% 0%, rgba(215, 180, 106, 0.18) 0%, rgba(215, 180, 106, 0) 64%),
+    linear-gradient(180deg, var(--obsidian-2) 0%, var(--obsidian) 100%);
+  color: var(--on-dark);
+  text-align: center;
+}
+.category-empty-panel::after {
+  content: "";
+  position: absolute;
+  inset: 10px;
+  border: 1px solid rgba(233, 211, 163, 0.14);
+  border-radius: 2px;
+  pointer-events: none;
+}
+.category-empty-mark {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 1px solid rgba(215, 180, 106, 0.55);
+  border-radius: 50%;
+  background: rgba(215, 180, 106, 0.08);
+  color: var(--champagne);
+}
+.category-empty-mark .icon {
+  width: 18px;
+  height: 18px;
+}
+.category-empty-kicker {
+  margin-top: 1.15rem;
+  color: var(--champagne);
+  font-family: var(--font-sans);
+  font-size: 0.67rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+.category-empty-title {
+  max-width: 16em;
+  margin-top: 0.65rem;
+  color: var(--ivory);
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 1.5rem + 2.4vw, 3.35rem);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1.05;
+  text-wrap: balance;
+}
+.category-empty-note {
+  max-width: 46ch;
+  margin-top: 0.85rem;
+  color: var(--on-dark-muted);
+  font-size: clamp(0.95rem, 0.9rem + 0.2vw, 1.05rem);
+  line-height: 1.65;
+}
+.category-empty-cta {
+  margin-top: 1.65rem;
+}
+.category-empty-cta .icon {
+  width: 17px;
+  height: 17px;
 }
 .noscript-note {
   margin-top: 2rem;
@@ -2263,7 +2336,13 @@ dialog {
     padding: 0 5px 0 12px;
   }
   .primary-nav {
+    flex-wrap: wrap;
+    gap: 0 0.7rem;
     margin-top: 7px;
+  }
+  .primary-nav a {
+    font-size: 0.66rem;
+    letter-spacing: 0.1em;
   }
   .section-head h2 {
     max-width: 11em;
