@@ -17,7 +17,9 @@
 
   var STORAGE_KEY = 'floraBloom.bag.v1';
   var PRICE_ON_REQUEST = 'Price on WhatsApp';
-  var DEFAULT_CARE = 'Trim the wick to 5 mm before each light and keep the candle away from draughts.';
+  var DEFAULT_CANDLE_CARE = 'Trim the wick to 5 mm before each light and keep the candle away from draughts.';
+  var DEFAULT_SOAP_CARE = 'Keep on a well-draining soap dish between uses and let it air-dry to help your bar last longer.';
+  var DEFAULT_SACHET_CARE = 'Hang or place in a wardrobe, drawer, or closet away from direct heat and sunlight.';
 
   // Categories that stay visible in the catalog pills even before their first
   // product is added in Pages CMS. Once a product uses the category label,
@@ -86,7 +88,10 @@
     },
     heroTitle: 'A slower evening\nstarts with a *match.*',
     heroSubtitle: 'Hand-poured soy candles and gift hampers, made in small batches in Morbi.',
-    bulkOrderMessage: defaultBulkMessage('Flora Bloom')
+    bulkOrderMessage: defaultBulkMessage('Flora Bloom'),
+    candleCareDefault: DEFAULT_CANDLE_CARE,
+    soapCareDefault: DEFAULT_SOAP_CARE,
+    sachetCareDefault: DEFAULT_SACHET_CARE
   };
 
   var activeSettings = null;
@@ -104,6 +109,10 @@
     var heroSubtitle = toText(src.heroSubtitle) || FALLBACK_SETTINGS.heroSubtitle;
     var bulk = src.bulkOrderMessage == null ? '' : String(src.bulkOrderMessage).replace(/\r\n/g, '\n').trim();
     if (!bulk) bulk = defaultBulkMessage(brandName);
+    var careText = function (value, fallback) {
+      var text = value == null ? '' : String(value).replace(/\r\n/g, '\n').trim();
+      return text || fallback;
+    };
     return {
       brandName: brandName,
       tagline: toText(src.tagline) || FALLBACK_SETTINGS.tagline,
@@ -116,7 +125,10 @@
       },
       heroTitle: heroTitle,
       heroSubtitle: heroSubtitle,
-      bulkOrderMessage: bulk
+      bulkOrderMessage: bulk,
+      candleCareDefault: careText(src.candleCareDefault, FALLBACK_SETTINGS.candleCareDefault),
+      soapCareDefault: careText(src.soapCareDefault, FALLBACK_SETTINGS.soapCareDefault),
+      sachetCareDefault: careText(src.sachetCareDefault, FALLBACK_SETTINGS.sachetCareDefault)
     };
   }
 
@@ -288,7 +300,7 @@
       badge: badge,
       inStock: inStock,
       image: normalizeImage(raw.image),
-      care: toText(raw.care)
+      care: toText(raw.careInstructions) || toText(raw.care)
     };
   }
 
@@ -885,6 +897,18 @@
     if (actions) actions.classList.toggle('is-single', !inStock);
   }
 
+  function careFor(product) {
+    // 1. Exact custom care text from Pages CMS wins.
+    if (product.care) return product.care;
+    var settings = activeSettings || FALLBACK_SETTINGS;
+    // 2. Soap categories get the soap tip.
+    if (String(product.category || '').toLowerCase().indexOf('soap') !== -1) return settings.soapCareDefault;
+    // 3. Wax sachets (matched by product name) get the sachet tip.
+    if (String(product.name || '').toLowerCase().indexOf('sachet') !== -1) return settings.sachetCareDefault;
+    // 4. Everything else falls back to the candle tip.
+    return settings.candleCareDefault;
+  }
+
   function openQuickView(id) {
     var product = productById.get(String(id));
     if (!product || !qvDialog) return;
@@ -923,7 +947,7 @@
     setText('#qv-meta', product.sizeOrBurnTime || '');
     if (metaRow) metaRow.hidden = !product.sizeOrBurnTime;
 
-    var careText = product.care || DEFAULT_CARE;
+    var careText = careFor(product);
     var careRow = $('#qv-care-row');
     setText('#qv-care', careText);
     if (careRow) careRow.hidden = !careText;

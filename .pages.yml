@@ -91,6 +91,11 @@ content:
         label: Description
         required: false
         description: "A short paragraph shown in quick view."
+      - name: careInstructions
+        type: text
+        label: "How to Care For It (optional)"
+        required: false
+        description: "Leave blank to use automatic care tips for candles, soaps, or wax sachets."
 
   - name: settings
     label: Store Settings
@@ -142,6 +147,18 @@ content:
         type: text
         label: Bulk / gifting WhatsApp message
         description: "Pre-filled message when someone taps the Bulk & Custom Gifting button."
+      - name: candleCareDefault
+        type: text
+        label: Default candle care tip
+        description: "Shown in quick view for candles without their own How to Care For It text. Leave blank to use the built-in tip."
+      - name: soapCareDefault
+        type: text
+        label: Default soap care tip
+        description: "Shown automatically for products in a category containing 'soap' without their own How to Care For It text. Leave blank to use the built-in tip."
+      - name: sachetCareDefault
+        type: text
+        label: Default wax sachet care tip
+        description: "Shown automatically for products whose name contains 'sachet' without their own How to Care For It text. Leave blank to use the built-in tip."
 
 settings:
   content:

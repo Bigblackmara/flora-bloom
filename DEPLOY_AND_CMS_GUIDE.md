@@ -62,7 +62,7 @@ flora-bloom/
 |   |   |-- catalog.json        Products (edited in Pages CMS > Products)
 |   |   `-- settings.json       Store settings (edited in Pages CMS > Store Settings)
 |   |-- assets/
-|   |   |-- products/           24 product photos: 800 x 1000 px WebP
+|   |   |-- products/           Product photos (WebP recommended)
 |   |   |-- editorial/          hero.webp, gifting.webp
 |   |   |-- og-image.jpg        Social preview: 1200 x 630 px JPEG
 |   |   |-- fonts/              Self-hosted fonts
@@ -90,6 +90,7 @@ Do not edit `index.html`, `styles.css`, or `app.js` for routine copy, price, sto
 | `scentNotes` | No | Short line under the product name. Hidden when blank. |
 | `sizeOrBurnTime` | No | Size and/or burn time row in quick view, for example `180 g, 35-40 hours`. Hidden when blank. |
 | `description` | No | Short paragraph shown in quick view. |
+| `careInstructions` | No | Optional **How to Care For It** text shown in quick view, exactly as written. Leave blank to use the automatic tip: soap tip for a category containing `soap`, wax-sachet tip for a product name containing `sachet`, otherwise the candle tip. |
 
 Bag totals: if every item in the bag has a price, the bag shows a full total. If any item is unpriced, the total shows the priced subtotal plus **Price on WhatsApp** for the unpriced items.
 
@@ -107,6 +108,9 @@ Bag totals: if every item in the bag has a price, the bag shows a full total. If
 | `heroTitle` | Line 1: `A slower evening`; line 2: `starts with a *match.*` | Homepage headline. Each new line becomes a separate headline line. Text wrapped in `*asterisks*` renders as the gold italic accent. |
 | `heroSubtitle` | `Hand-poured soy candles and gift hampers, made in small batches in Morbi.` | Paragraph under the homepage headline. |
 | `bulkOrderMessage` | Starts `Hi Flora Bloom, I'd like to inquire about bulk orders / custom gifting.` and includes Occasion, Quantity, Delivery city prompts. | Pre-filled WhatsApp message for the Bulk & Custom Gifting button. Line breaks are preserved. If cleared completely, the page falls back to a standard template. |
+| `candleCareDefault` | `Trim the wick to 5 mm before each light and keep the candle away from draughts.` | Automatic **How to Care For It** text in quick view when a product has no `careInstructions` and is not matched as a soap or wax sachet. If cleared, the built-in candle tip is used. |
+| `soapCareDefault` | `Keep on a well-draining soap dish between uses and let it air-dry to help your bar last longer.` | Automatic care text for products whose `category` contains `soap` (for example `Handmade Soaps`) and have no `careInstructions`. If cleared, the built-in soap tip is used. |
+| `sachetCareDefault` | `Hang or place in a wardrobe, drawer, or closet away from direct heat and sunlight.` | Automatic care text for products whose `name` contains `sachet` and have no `careInstructions`. If cleared, the built-in sachet tip is used. |
 
 ### Categories and navigation
 
@@ -296,15 +300,21 @@ The GitHub Actions workflow deploys this push automatically. Watch the run at ht
 1. Open **Media** and upload the product photo first. Use a lowercase kebab-case file name such as `rose-coupe-candle.webp`. Wait for the upload to finish.
 2. Open **Products** and add a new item.
 3. Fill in **Product name** (no emoji), **Product ID** (unique lowercase letters, numbers, and hyphens, for example `rose-coupe-candle`), and **Category** (one of the six allowed values, including `Handmade Soaps`).
-4. Leave **Price (INR)** blank if the price should show as **Price on WhatsApp**, or enter digits only. Choose **In stock**, an optional **Badge**, the photo in **Product photo**, and fill in scent notes, size/burn time, and description as needed.
+4. Leave **Price (INR)** blank if the price should show as **Price on WhatsApp**, or enter digits only. Choose **In stock**, an optional **Badge**, the photo in **Product photo**, and fill in scent notes, size/burn time, description, and **How to Care For It** as needed.
 5. Click **Save**. Refresh the live site and check the card, filter pill, quick view, Add to Bag, and the product's WhatsApp message.
+
+### Edit a product's care tip
+
+- Leave **How to Care For It (optional)** blank on a product to use the automatic quick-view tip: soap tip for a category containing `soap`, wax-sachet tip for a product name containing `sachet`, otherwise the candle tip.
+- To show special instructions for one product, type them in **How to Care For It (optional)** and click **Save**. Your text replaces the automatic tip exactly as written (line breaks are kept; HTML is shown as plain text, not run).
+- To change the automatic tips for all products, edit **Default candle care tip**, **Default soap care tip**, or **Default wax sachet care tip** in **Store Settings**. Clearing a field restores the built-in default.
 
 ### Change or add a price
 
 1. Open **Products**, open the piece, and enter a positive number in **Price (INR)**, for example `749`. Use digits only; no currency symbol, commas, or text.
 2. Click **Save**.
 3. Blank (or `0`) shows **Price on WhatsApp** on the card, in quick view, and in the bag. A number shows the formatted INR price and updates bag line totals and order messages.
-4. All 24 products are blank at hand-off. Enter prices whenever they are ready; no code change is needed. If the price still looks unchanged, confirm the GitHub commit, deployment, and browser refresh (see Troubleshooting).
+4. Products without a price show **Price on WhatsApp**. Enter prices whenever they are ready; no code change is needed. If the price still looks unchanged, confirm the GitHub commit, deployment, and browser refresh (see Troubleshooting).
 
 ### Mark a product sold out or available again
 
@@ -314,10 +324,10 @@ The GitHub Actions workflow deploys this push automatically. Watch the run at ht
 
 ### Add or replace a product photo
 
-- Recommended format: 4:5 portrait, longest edge no more than 1000 px, file size under about 200 KB, WebP preferred. Current product photos are 800 x 1000 px WebP.
+- Recommended format: 4:5 portrait, longest edge no more than 1000 px, file size under about 200 KB, WebP preferred.
 - Use lowercase kebab-case file names with no spaces. Upload in **Media**, then open the product, choose the file in **Product photo**, and click **Save**.
 - Product photos belong only in the media library / `dist/assets/products/`. Do not place product photos in other folders. Pages CMS stores uploads in `dist/assets/products/` and references them as `/assets/products/<file>`.
-- The current 24 product photo file names were generated for the current products. Uploading a new photo and picking it in the product works without renaming existing files. For a new photo, a new kebab-case name such as `rose-coupe-candle-2.webp` is simplest. Leave an unused old photo in place or remove it from Media only after confirming no product still uses it.
+- Existing product photo file names were generated for the current products. Uploading a new photo and picking it in the product works without renaming existing files. For a new photo, a new kebab-case name such as `rose-coupe-candle-2.webp` is simplest. Leave an unused old photo in place or remove it from Media only after confirming no product still uses it.
 
 ### Edit store settings
 
@@ -327,6 +337,7 @@ The GitHub Actions workflow deploys this push automatically. Watch the run at ht
 4. Instagram handle: keep the `@`. If it is blank, the Instagram link is hidden.
 5. Homepage headline: press Enter to create a new headline line; wrap words in `*asterisks*` for the gold italic accent, for example `starts with a *match.*`. Do not use HTML tags.
 6. Bulk order message: edit the pre-filled text for the Bulk & Custom Gifting button. Keep blank lines if you want the Occasion / Quantity / Delivery city prompts spaced apart.
+7. Default care tips: **Default candle care tip**, **Default soap care tip**, and **Default wax sachet care tip** control the automatic quick-view text for products without their own **How to Care For It** text. Clearing a field restores the built-in tip. The soap tip is chosen when the category contains `soap`; the sachet tip is chosen when the product name contains `sachet`; every other product gets the candle tip. A product's own care text always wins.
 
 ### After every change
 

@@ -10,5 +10,8 @@
   },
   "heroTitle": "A slower evening\nstarts with a *match.*",
   "heroSubtitle": "Hand-poured soy candles and gift hampers, made in small batches in Morbi.",
-  "bulkOrderMessage": "Hi Flora Bloom, I'd like to inquire about bulk orders / custom gifting.\n\nOccasion:\nQuantity:\nDelivery city:\n\nPlease share your options and pricing."
+  "bulkOrderMessage": "Hi Flora Bloom, I'd like to inquire about bulk orders / custom gifting.\n\nOccasion:\nQuantity:\nDelivery city:\n\nPlease share your options and pricing.",
+  "candleCareDefault": "Trim the wick to 5 mm before each light and keep the candle away from draughts.",
+  "soapCareDefault": "Keep on a well-draining soap dish between uses and let it air-dry to help your bar last longer.",
+  "sachetCareDefault": "Hang or place in a wardrobe, drawer, or closet away from direct heat and sunlight."
 }
